@@ -19,6 +19,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from agenteconomy import chain
 
 DATA_URI = "data:application/json;base64,"
+# Real feedback files are well under 2 KB; anything far larger is refused before it is decoded.
+MAX_FILE_BYTES = 16_384
 
 
 class ProofOfPayment(BaseModel):
@@ -82,12 +84,14 @@ def encode(file: FeedbackFile) -> tuple[str, bytes]:
 
 def decode(uri: str, expected_hash: bytes | None = None) -> FeedbackFile | None:
     """The file behind a `data:` URI, or None if it is missing, malformed or does not match the hash."""
-    if not uri.startswith(DATA_URI):
+    if not uri.startswith(DATA_URI) or len(uri) > MAX_FILE_BYTES * 2:
         return None
     try:
         raw = base64.b64decode(uri[len(DATA_URI) :], validate=True)
+        if len(raw) > MAX_FILE_BYTES:
+            return None
         file = FeedbackFile.model_validate(json.loads(raw))
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
     if expected_hash is not None and keccak(raw) != expected_hash:
         return None
