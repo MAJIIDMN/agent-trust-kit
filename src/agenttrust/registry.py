@@ -186,11 +186,14 @@ class ChainRegistry:
     def _send(self, fn: Any) -> Any:
         if self.account is None:
             raise RegistryError("This registry client has no account; writes need a private key.")
+        chain_id = self.w3.eth.chain_id
+        if chain_id != chain.CHAIN_ID:
+            raise RegistryError(f"Refusing to send on chain {chain_id}: Base Sepolia only.")
         tx = fn.build_transaction(
             {
                 "from": self.account.address,
                 "nonce": self.w3.eth.get_transaction_count(self.account.address, "pending"),
-                "chainId": self.w3.eth.chain_id,
+                "chainId": chain_id,
             }
         )
         signed = self.account.sign_transaction(tx)
