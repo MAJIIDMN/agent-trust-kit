@@ -148,7 +148,7 @@ class TrustScorer:
             for v in rows:
                 d = self._decay(now - v.feedback.block)
                 acc = sums.setdefault(v.feedback.client, {}).setdefault(a, [0.0, 0.0, 0.0])
-                acc[0] += v.feedback.score * d
+                acc[0] += _bounded(v.feedback.score) * d
                 acc[1] += d
                 acc[2] = max(acc[2], d)
         return {
@@ -188,7 +188,7 @@ class TrustScorer:
         by_client: dict[str, tuple[list[float], float]] = {}
         for v, w in rows:
             scores, best = by_client.get(v.feedback.client, ([], 0.0))
-            scores.append(v.feedback.score)
+            scores.append(_bounded(v.feedback.score))
             by_client[v.feedback.client] = (scores, max(w, best))
         weight = sum(w for _, w in by_client.values())
         total = sum(sum(s) / len(s) * w for s, w in by_client.values())
@@ -237,6 +237,11 @@ class TrustScorer:
                 w = self.validation_weight * self._decay(state.now - v.block)
                 num, den, counted = num + w * v.response, den + w, counted + 1
         return Score(agent_id, num / den, counted, den - self.prior_weight)
+
+
+def _bounded(score: float) -> float:
+    """Feedback values are int128 on chain; a paid review moves a 0-100 score by 100 at most."""
+    return min(100.0, max(0.0, score))
 
 
 def _agreement(ratings: Ratings) -> dict[tuple[str, str], float]:
