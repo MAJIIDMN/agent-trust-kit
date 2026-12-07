@@ -39,6 +39,7 @@ class Feedback:
     feedback_uri: str = ""
     feedback_hash: bytes = b"\x00" * 32
     revoked: bool = False
+    block: int = 0  # when it was given: block number on chain, `MemoryRegistry.clock` offline
 
     @property
     def score(self) -> float:
@@ -70,6 +71,7 @@ class _Agent:
 @dataclass
 class MemoryRegistry:
     agents: list[_Agent] = field(default_factory=list)
+    clock: int = 0  # stands in for the block number; simulations advance it each round
     _feedback: dict[int, dict[str, list[Feedback]]] = field(default_factory=dict)
 
     def register(self, owner: str, agent_uri: str) -> int:
@@ -111,7 +113,7 @@ class MemoryRegistry:
         given = self._feedback.setdefault(agent_id, {}).setdefault(client.lower(), [])
         entry = Feedback(
             agent_id, client.lower(), len(given) + 1, value, value_decimals,
-            tag1, tag2, endpoint, feedback_uri, feedback_hash,
+            tag1, tag2, endpoint, feedback_uri, feedback_hash, block=self.clock,
         )  # fmt: skip
         given.append(entry)
         return entry
@@ -252,12 +254,21 @@ class ChainRegistry:
         }
         return [Feedback(**{**f.__dict__, "revoked": (f.client, f.index) in revoked}) for f in rows]
 
-    def _logs(self, event: Any, filters: dict[str, Any]) -> list[Any]:
+    def _logs(
+        self,
+        event: Any,
+        filters: dict[str, Any],
+        start: int | None = None,
+        head: int | None = None,
+    ) -> list[Any]:
         """Events in windows of `log_chunk` blocks, halving a window the RPC refuses."""
-        head = self.w3.eth.block_number
-        start = (
-            self.from_block if self.from_block is not None else max(0, head - self.lookback_blocks)
-        )
+        head = self.w3.eth.block_number if head is None else head
+        if start is None:
+            start = (
+                self.from_block
+                if self.from_block is not None
+                else max(0, head - self.lookback_blocks)
+            )
         out: list[Any] = []
         chunk = self.log_chunk
         while start <= head:
@@ -298,4 +309,5 @@ def _feedback_from_event(event: Any) -> Feedback:
         endpoint=a.endpoint,
         feedback_uri=a.feedbackURI,
         feedback_hash=bytes(a.feedbackHash),
+        block=int(event.get("blockNumber") or 0),
     )
