@@ -14,6 +14,9 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+# Registry transactions also emit ERC-721 and metadata events; skip those quietly.
+from web3.logs import DISCARD
+
 from agenteconomy import chain
 
 MAX_ABS_VALUE = 10**38
@@ -190,7 +193,7 @@ class ChainRegistry:
         if self.account is None or owner.lower() != self.account.address.lower():
             raise RegistryError("On chain, the owner is whoever sends the register transaction.")
         receipt = self._send(self.identity.functions.register(agent_uri))
-        (event,) = self.identity.events.Registered().process_receipt(receipt)
+        (event,) = self.identity.events.Registered().process_receipt(receipt, errors=DISCARD)
         return int(event.args.agentId)
 
     def owner_of(self, agent_id: int) -> str:
@@ -219,7 +222,9 @@ class ChainRegistry:
         fn = self.reputation.functions.giveFeedback(
             agent_id, value, value_decimals, tag1, tag2, endpoint, feedback_uri, feedback_hash
         )
-        (event,) = self.reputation.events.NewFeedback().process_receipt(self._send(fn))
+        (event,) = self.reputation.events.NewFeedback().process_receipt(
+            self._send(fn), errors=DISCARD
+        )
         return _feedback_from_event(event)
 
     def clients(self, agent_id: int) -> list[str]:
