@@ -154,10 +154,20 @@ def summarize(rows: list[Feedback]) -> tuple[int, float]:
 class ChainRegistry:
     """The official registries on Base Sepolia. Writes need a funded testnet account."""
 
-    def __init__(self, w3: Any, account: Any = None, from_block: int | str = "earliest"):
+    def __init__(
+        self,
+        w3: Any,
+        account: Any = None,
+        from_block: int | None = None,
+        lookback_blocks: int = 200_000,
+        log_chunk: int = 50_000,
+    ):
+        """`from_block` bounds the event scan; unset, it is `lookback_blocks` (~4.6 days) back."""
         self.w3 = w3
         self.account = account
         self.from_block = from_block
+        self.lookback_blocks = lookback_blocks
+        self.log_chunk = log_chunk
         self.identity = w3.eth.contract(chain.IDENTITY_REGISTRY, abi=chain.abi("IdentityRegistry"))
         self.reputation = w3.eth.contract(
             chain.REPUTATION_REGISTRY, abi=chain.abi("ReputationRegistry")
@@ -232,17 +242,35 @@ class ChainRegistry:
 
     def feedback(self, agent_id: int) -> list[Feedback]:
         """Every feedback with its URI and hash, which only the `NewFeedback` events carry."""
-        logs = self.reputation.events.NewFeedback().get_logs(
-            from_block=self.from_block, argument_filters={"agentId": agent_id}
-        )
-        rows = [_feedback_from_event(e) for e in logs]
+        filters = {"agentId": agent_id}
+        rows = [
+            _feedback_from_event(e) for e in self._logs(self.reputation.events.NewFeedback, filters)
+        ]
         revoked = {
             (e.args.clientAddress.lower(), int(e.args.feedbackIndex))
-            for e in self.reputation.events.FeedbackRevoked().get_logs(
-                from_block=self.from_block, argument_filters={"agentId": agent_id}
-            )
+            for e in self._logs(self.reputation.events.FeedbackRevoked, filters)
         }
         return [Feedback(**{**f.__dict__, "revoked": (f.client, f.index) in revoked}) for f in rows]
+
+    def _logs(self, event: Any, filters: dict[str, Any]) -> list[Any]:
+        """Events in windows of `log_chunk` blocks, halving a window the RPC refuses."""
+        head = self.w3.eth.block_number
+        start = (
+            self.from_block if self.from_block is not None else max(0, head - self.lookback_blocks)
+        )
+        out: list[Any] = []
+        chunk = self.log_chunk
+        while start <= head:
+            end = min(head, start + chunk - 1)
+            try:
+                out += event().get_logs(from_block=start, to_block=end, argument_filters=filters)
+            except Exception:
+                if chunk <= 500:
+                    raise
+                chunk //= 2
+                continue
+            start = end + 1
+        return out
 
     def summary(
         self, agent_id: int, clients: list[str], tag1: str = "", tag2: str = ""

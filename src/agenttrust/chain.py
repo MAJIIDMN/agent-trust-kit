@@ -9,7 +9,8 @@ from typing import Any
 
 CHAIN_ID = 84532
 NETWORK = f"eip155:{CHAIN_ID}"
-RPC_URL = "https://sepolia.base.org"
+# sepolia.base.org refuses eth_getLogs (HTTP 413), which reading feedback needs.
+RPC_URL = "https://base-sepolia-rpc.publicnode.com"
 EXPLORER = "https://sepolia.basescan.org"
 
 # Deployed by the ERC-8004 team at the same vanity addresses on every testnet.
