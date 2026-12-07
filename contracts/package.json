@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "description": "Builds contracts/build.json: the official ERC-8004 ValidationRegistry, a bootstrap UUPS implementation and an ERC1967 proxy.",
+  "scripts": { "build": "node compile.js" },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "@openzeppelin/contracts-upgradeable": "5.4.0",
+    "solc": "0.8.24"
+  }
+}
