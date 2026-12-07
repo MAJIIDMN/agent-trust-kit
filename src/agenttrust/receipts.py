@@ -12,6 +12,7 @@ wallet. Each transaction backs one review at most.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -20,6 +21,7 @@ from agenteconomy.feedback import decode
 from agenteconomy.registry import Feedback
 
 TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+TX_HASH = re.compile(r"0x[0-9a-f]{64}")
 
 
 @dataclass(frozen=True)
@@ -134,19 +136,23 @@ class ReceiptChecker:
         file = decode(f.feedback_uri, f.feedback_hash)
         if file is None:
             return "no feedback file, or it does not match feedbackHash"
-        if file.agent_id != f.agent_id or not file.client_address.lower().endswith(f.client):
+        client = f"{chain.NETWORK}:{f.client.lower()}"
+        if file.agent_id != f.agent_id or file.client_address.lower() != client:
             return "file names another agent or client"
         proof = file.proof_of_payment
         if proof is None:
             return "no proofOfPayment"
-        if proof.tx_hash.lower() in self._used:
+        tx = proof.tx_hash.lower()
+        if not TX_HASH.fullmatch(tx):
+            return "proofOfPayment txHash is not a transaction hash"
+        if tx in self._used:
             return "payment already backs another review"
-        payment = self.lookup.payment(proof.tx_hash, f.client, wallet)
+        payment = self.lookup.payment(tx, f.client, wallet)
         if payment is None:
             return "no payment from this client to the agent's wallet in that transaction"
         if payment.usd < self.min_usd:
             return f"payment ${payment.usd} below ${self.min_usd}"
-        self._used.add(payment.tx_hash)
+        self._used.add(tx)
         return Verified(f, payment)
 
 
