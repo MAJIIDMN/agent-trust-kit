@@ -1,0 +1,55 @@
+[project]
+name = "agent-economy"
+version = "0.1.0"
+description = "Agents that sell data over x402, buy it under spending caps, and rate each other on ERC-8004, where only paid-for feedback counts."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "MAJIIDMN" }]
+requires-python = ">=3.11"
+keywords = ["agents", "x402", "erc-8004", "reputation", "mcp", "sybil", "base"]
+dependencies = [
+    "mcp-open-data[payments]",
+    "pydantic>=2.12",
+    "pydantic-settings>=2.16",
+    "typer>=0.15",
+    "web3>=7",
+]
+
+[project.scripts]
+agent-economy = "agenteconomy.cli:app"
+
+[project.urls]
+Repository = "https://github.com/MAJIIDMN/agent-economy"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "anyio>=4",
+    "ruff>=0.15",
+    "pre-commit>=4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agenteconomy"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# E501: the formatter owns line length. B008: typer declares options as call defaults.
+ignore = ["E501", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not live'"
+markers = ["live: reads Base Sepolia over the public RPC (run with -m live)"]
+
+[tool.uv.sources]
+mcp-open-data = { git = "https://github.com/MAJIIDMN/mcp-open-data", rev = "v0.2.0" }
