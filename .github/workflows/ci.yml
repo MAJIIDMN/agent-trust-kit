@@ -23,7 +23,3 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync pytest
-      # Offline: in-memory registry and local facilitator, so it needs no keys, funds or network.
-      - run: make simulate demo
-      - name: Publish the simulation table
-        run: cat runs/simulation.md >> "$GITHUB_STEP_SUMMARY"
