@@ -44,7 +44,7 @@ from agenttrust.trust import TrustScorer
 registry = ChainRegistry.connect(from_block=68_681_000)
 lookup = ChainLookup(registry.w3)
 scorer = TrustScorer(registry, lookup, method="receipts")
-print(scorer.scores([11147])[11147].value)       # 62.5: four paid reviews by one buyer
+print(scorer.scores([11147])[11147].value)  # 62.5: four paid reviews by one buyer
 ```
 
 For many agents or repeated reads, sync an `Indexer(registry, "index.sqlite", start_block=...)` and pass `IndexedRegistry(indexer)` instead of the live registry.
