@@ -1,26 +1,35 @@
 """Deploy the official ERC-8004 ValidationRegistry on Base Sepolia behind a UUPS proxy. Testnet only.
 
-    uv run python scripts/deploy_validation.py        # uses SELLER_KEY from .env
+    DEPLOYER_KEY=0x... uv run python scripts/deploy_validation.py   # RPC_URL is optional
 
 Steps: Bootstrap implementation, ERC1967 proxy initialized with the deployer as owner,
 ValidationRegistry implementation, then `upgradeToAndCall(impl, initialize(identityRegistry))`.
-Prints the proxy address and its deployment block for `chain.py`; never prints the key.
+Prints the proxy address and its deployment block; never prints the key.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from eth_account import Account
 from web3 import Web3
 
-from agenteconomy import chain
-from agenteconomy.cli import Settings
+from agenttrust import chain
 
 BUILD = json.loads((Path(__file__).parents[1] / "contracts" / "build.json").read_text())
+
+
+@dataclass
+class Settings:
+    """From the environment: a testnet key that pays for the deployment, and the RPC."""
+
+    deployer_key: str | None = field(default_factory=lambda: os.environ.get("DEPLOYER_KEY") or None)
+    rpc_url: str = field(default_factory=lambda: os.environ.get("RPC_URL", chain.RPC_URL))
 
 
 def send(w3: Web3, account: Any, tx: dict[str, Any]) -> Any:
@@ -53,12 +62,12 @@ def deploy(w3: Web3, account: Any, name: str, *args: Any) -> tuple[str, int]:
 
 def main() -> None:
     s = Settings()
-    if s.seller_key is None:
-        raise SystemExit("Set SELLER_KEY (a testnet key) in .env.")
+    if s.deployer_key is None:
+        raise SystemExit("Set DEPLOYER_KEY (a testnet key) in the environment.")
     w3 = Web3(Web3.HTTPProvider(s.rpc_url))
     if w3.eth.chain_id != chain.CHAIN_ID:
         raise SystemExit(f"Refusing: chain {w3.eth.chain_id} is not Base Sepolia.")
-    account = Account.from_key(s.seller_key.get_secret_value())
+    account = Account.from_key(s.deployer_key)
     print(f"deployer: {account.address}")
 
     bootstrap, _ = deploy(w3, account, "bootstrap")

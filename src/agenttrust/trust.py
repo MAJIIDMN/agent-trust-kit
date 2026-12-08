@@ -28,9 +28,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from agenteconomy.receipts import PaymentLookup, ReceiptChecker, Verified
-from agenteconomy.registry import Registry
-from agenteconomy.validation import ValidationRegistry
+from agenttrust.receipts import PaymentLookup, ReceiptChecker, Verified
+from agenttrust.registry import Registry
+from agenttrust.validation import ValidationRegistry
 
 Method = Literal["naive", "receipts", "reviewers", "personal", "validated"]
 METHODS: tuple[Method, ...] = ("naive", "receipts", "reviewers", "personal", "validated")

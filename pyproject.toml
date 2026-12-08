@@ -1,26 +1,20 @@
 [project]
-name = "agent-economy"
+name = "agent-trust-kit"
 version = "0.1.0"
-description = "Agents that sell data over x402, buy it under spending caps, and rate each other on ERC-8004, where only paid-for feedback counts."
+description = "Reusable ERC-8004 trust layer for paying agents: registries, x402 receipt-gated feedback, trust scores, validations and an indexer."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "MAJIIDMN" }]
 requires-python = ">=3.11"
-keywords = ["agents", "x402", "erc-8004", "reputation", "mcp", "sybil", "base"]
+keywords = ["agents", "x402", "erc-8004", "reputation", "sybil", "base", "web3"]
 dependencies = [
-    "mcp-open-data[payments]",
     "pydantic>=2.12",
-    "pydantic-settings>=2.16",
-    "typer>=0.15",
     "web3>=7",
 ]
 
-[project.scripts]
-agent-economy = "agenteconomy.cli:app"
-
 [project.urls]
-Repository = "https://github.com/MAJIIDMN/agent-economy"
+Repository = "https://github.com/MAJIIDMN/agent-trust-kit"
 
 [dependency-groups]
 dev = [
@@ -35,7 +29,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agenteconomy"]
+packages = ["src/agenttrust"]
 
 [tool.ruff]
 line-length = 100

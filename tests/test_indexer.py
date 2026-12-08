@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from web3.datastructures import AttributeDict
 
-from agenteconomy.indexer import IndexedRegistry, Indexer
+from agenttrust.indexer import IndexedRegistry, Indexer
 
 CLIENT = "0x" + "Bb" * 20
 

@@ -1,11 +1,10 @@
 import pytest
 
-from agenteconomy import feedback
-from agenteconomy.feedback import ProofOfPayment
-from agenteconomy.receipts import Ledger
-from agenteconomy.registry import MemoryRegistry
-from agenteconomy.simulation import MarketConfig, markdown, run, table
-from agenteconomy.trust import TrustScorer
+from agenttrust import feedback
+from agenttrust.feedback import ProofOfPayment
+from agenttrust.receipts import Ledger
+from agenttrust.registry import MemoryRegistry
+from agenttrust.trust import TrustScorer
 
 A, B, ATTACKER = "0x" + "a1" * 20, "0x" + "a2" * 20, "0x" + "ee" * 20
 BUYER, SYBIL = "0x" + "bb" * 20, "0x" + "cc" * 20
@@ -69,20 +68,8 @@ def test_reviewers_ignore_wash_payments_but_count_spend_elsewhere():
     assert s[cheat].value < 50
 
 
-def test_simulation_is_deterministic_and_shows_the_ladder():
-    cfg = MarketConfig(buyers=8, sybils=12, rounds=15)
-    assert run("naive", "fake", 1, cfg).final_scores == run("naive", "fake", 1, cfg).final_scores
-    rows = {(r.attack, r.method): r for r in table(2, cfg)}
-    assert rows["fake", "naive"].cheater_share > 0.5
-    assert rows["fake", "receipts"].cheater_share < 0.2
-    assert rows["wash", "naive"].cheater_share > 0.5
-    assert rows["wash", "reviewers"].cheater_share < 0.2
-    assert rows["bought", "reviewers"].attacker_cost_usd > 0
-    assert "| bought | reviewers |" in markdown(list(rows.values()), cfg, 2)
-
-
 def test_personal_trusts_raters_who_agree_with_the_viewer():
-    from agenteconomy.trust import TrustScorer as T
+    from agenttrust.trust import TrustScorer as T
 
     r, ledger, honest, other, cheat = market()
     friend, viewer = "0x" + "f0" * 20, "0x" + "f9" * 20
@@ -100,7 +87,7 @@ def test_personal_trusts_raters_who_agree_with_the_viewer():
 
 
 def test_decay_lets_new_reviews_outweigh_old_ones():
-    from agenteconomy.trust import TrustScorer as T
+    from agenttrust.trust import TrustScorer as T
 
     r, ledger, honest, other, _ = market()
     for rater in (BUYER, SYBIL):  # both have paid another owner, so both count as strangers
@@ -116,8 +103,8 @@ def test_decay_lets_new_reviews_outweigh_old_ones():
 
 
 def test_validated_counts_only_trusted_validators():
-    from agenteconomy.trust import TrustScorer as T
-    from agenteconomy.validation import MemoryValidation
+    from agenttrust.trust import TrustScorer as T
+    from agenttrust.validation import MemoryValidation
 
     r, ledger, honest, _, cheat = market()
     v = MemoryValidation(r)
@@ -128,11 +115,3 @@ def test_validated_counts_only_trusted_validators():
     v.respond(stamp, b"\x02" * 32, 100)
     s = T(r, ledger, "validated", validation=v, validators=[good]).scores([honest, cheat])
     assert s[honest].value > 50 and s[cheat].value == 50
-
-
-def test_personal_beats_bought_credibility():
-    cfg = MarketConfig(buyers=8, sybils=12, rounds=15)
-    rows = {(r.attack, r.method): r for r in table(1, cfg)}
-    assert rows["bought", "reviewers"].cheater_share > 0.5
-    assert rows["bought", "personal"].cheater_share < 0.2
-    assert rows["bought", "validated"].cheater_share < 0.2

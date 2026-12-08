@@ -1,10 +1,10 @@
 import base64
 import json
 
-from agenteconomy import feedback
-from agenteconomy.feedback import ProofOfPayment
-from agenteconomy.receipts import ChainLookup, Ledger, verify
-from agenteconomy.registry import MemoryRegistry
+from agenttrust import feedback
+from agenttrust.feedback import ProofOfPayment
+from agenttrust.receipts import ChainLookup, Ledger, verify
+from agenttrust.registry import MemoryRegistry
 
 SELLER, BUYER, SYBIL = "0x" + "aa" * 20, "0x" + "bb" * 20, "0x" + "cc" * 20
 TX = "0x" + "11" * 32
@@ -133,8 +133,8 @@ def _topic(address):
 
 
 def test_chain_lookup_reads_the_usdc_transfer_log():
-    from agenteconomy import chain
-    from agenteconomy.receipts import TRANSFER_TOPIC
+    from agenttrust import chain
+    from agenttrust.receipts import TRANSFER_TOPIC
 
     log = _Log(
         chain.USDC,

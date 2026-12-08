@@ -1,6 +1,6 @@
 import pytest
 
-from agenteconomy.registry import Feedback, MemoryRegistry, RegistryError, summarize
+from agenttrust.registry import Feedback, MemoryRegistry, RegistryError, summarize
 
 OWNER, CLIENT, OTHER = "0x" + "aa" * 20, "0x" + "bb" * 20, "0x" + "cc" * 20
 

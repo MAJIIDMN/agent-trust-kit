@@ -1,3 +1,3 @@
-"""Agents that sell data over x402, buy it under caps, and rate each other on ERC-8004."""
+"""Reusable ERC-8004 trust layer: registries, receipt-gated feedback, trust scores, validations, indexer."""
 
 __version__ = "0.1.0"

@@ -24,9 +24,9 @@ from typing import Any, Protocol
 from eth_utils import keccak
 from web3.logs import DISCARD
 
-from agenteconomy import chain
-from agenteconomy.feedback import DATA_URI, canonical
-from agenteconomy.registry import Registry, RegistryError
+from agenttrust import chain
+from agenttrust.feedback import DATA_URI, canonical
+from agenttrust.registry import Registry, RegistryError
 
 ZERO_ADDRESS = "0x" + "00" * 20
 ZERO_HASH = b"\x00" * 32

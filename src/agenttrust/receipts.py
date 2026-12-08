@@ -16,9 +16,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from agenteconomy import chain
-from agenteconomy.feedback import decode
-from agenteconomy.registry import Feedback
+from agenttrust import chain
+from agenttrust.feedback import decode
+from agenttrust.registry import Feedback
 
 TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 TX_HASH = re.compile(r"0x[0-9a-f]{64}")

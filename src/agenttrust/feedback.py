@@ -16,7 +16,7 @@ from typing import Any
 from eth_utils import keccak
 from pydantic import BaseModel, ConfigDict, Field
 
-from agenteconomy import chain
+from agenttrust import chain
 
 DATA_URI = "data:application/json;base64,"
 # Real feedback files are well under 2 KB; anything far larger is refused before it is decoded.

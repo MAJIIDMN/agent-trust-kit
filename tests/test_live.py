@@ -2,8 +2,8 @@
 
 import pytest
 
-from agenteconomy import chain
-from agenteconomy.registry import ChainRegistry
+from agenttrust import chain
+from agenttrust.registry import ChainRegistry
 
 pytestmark = pytest.mark.live
 

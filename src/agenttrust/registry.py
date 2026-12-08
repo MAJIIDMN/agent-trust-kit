@@ -17,7 +17,7 @@ from typing import Any, Protocol
 # Registry transactions also emit ERC-721 and metadata events; skip those quietly.
 from web3.logs import DISCARD
 
-from agenteconomy import chain
+from agenttrust import chain
 
 MAX_ABS_VALUE = 10**38
 

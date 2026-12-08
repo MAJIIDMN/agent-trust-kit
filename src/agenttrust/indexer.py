@@ -16,9 +16,9 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from agenteconomy import chain
-from agenteconomy.registry import ChainRegistry, Feedback, _feedback_from_event
-from agenteconomy.validation import ChainValidation, Validation, _from_response
+from agenttrust import chain
+from agenttrust.registry import ChainRegistry, Feedback, _feedback_from_event
+from agenttrust.validation import ChainValidation, Validation, _from_response
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS synced (agent_id INTEGER PRIMARY KEY, block INTEGER NOT NULL);
@@ -40,7 +40,8 @@ class Indexer:
         registry: ChainRegistry,
         path: str | Path = "runs/index.sqlite",
         validation: ChainValidation | None = None,
-        start_block: int = chain.INDEX_FROM_BLOCK,
+        *,
+        start_block: int,
         confirmations: int = 2,
     ):
         self.registry = registry

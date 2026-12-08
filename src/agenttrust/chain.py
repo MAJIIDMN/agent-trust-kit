@@ -17,12 +17,10 @@ EXPLORER = "https://sepolia.basescan.org"
 IDENTITY_REGISTRY = "0x8004A818BFB912233c491871b3d84c89A494BD9e"
 REPUTATION_REGISTRY = "0x8004B663056A597Dffe9eCcC1965A193B7388713"
 # The ERC-8004 team has not deployed the Validation Registry yet; this is the official contract
-# (ValidationRegistryUpgradeable behind an ERC1967 proxy) deployed by this project, see
-# scripts/deploy_validation.py.
+# (ValidationRegistryUpgradeable behind an ERC1967 proxy) deployed with scripts/deploy_validation.py
+# for the agent-economy project. Deploy your own with that script, or pass its address.
 VALIDATION_REGISTRY = "0x19521306928A9C3c9213bfA3C5c2937a6176d4e5"
 VALIDATION_REGISTRY_BLOCK = 68716756
-# Where `agent-economy index` starts scanning: just before this project's first agent (#11147).
-INDEX_FROM_BLOCK = 68_681_000
 USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
 USDC_DECIMALS = 6
 
@@ -35,4 +33,4 @@ def agent_registry_id(chain_id: int = CHAIN_ID, registry: str = IDENTITY_REGISTR
 @cache
 def abi(name: str) -> list[dict[str, Any]]:
     """ABI of an official registry, copied from github.com/erc-8004/erc-8004-contracts."""
-    return json.loads(files("agenteconomy.abis").joinpath(f"{name}.json").read_text())
+    return json.loads(files("agenttrust.abis").joinpath(f"{name}.json").read_text())
