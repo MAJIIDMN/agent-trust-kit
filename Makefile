@@ -1,6 +1,9 @@
 RUN = uv run --no-sync
 
-.PHONY: help setup lint test simulate demo demo-live balances index web-data web web-test
+.PHONY: help setup lint test simulate demo demo-live balances index web-data
+
+# Checkout of github.com/MAJIIDMN/web3-web-agent, the web interface.
+WEB_DIR ?= ../../../web3-web-agent
 
 help:             ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -31,11 +34,5 @@ balances:         ## testnet ETH and USDC of the wallets in .env
 index:            ## index on-chain events of agent 11147 into runs/index.sqlite
 	$(RUN) agent-economy index 11147
 
-web-data:         ## refresh web/public/data/snapshot.json (VIEWER and VALIDATOR are addresses)
-	$(RUN) agent-economy export-web 11147 $(if $(VIEWER),--viewer $(VIEWER)) $(if $(VALIDATOR),--validator $(VALIDATOR))
-
-web:              ## run the web interface locally
-	cd web && npm ci && npm run dev
-
-web-test:         ## web unit tests and production build
-	cd web && npm ci && npm test && npm run build
+web-data:         ## write the snapshot into $(WEB_DIR) (VIEWER and VALIDATOR are addresses)
+	$(RUN) agent-economy export-web 11147 --out $(WEB_DIR)/public/data/snapshot.json $(if $(VIEWER),--viewer $(VIEWER)) $(if $(VALIDATOR),--validator $(VALIDATOR))
